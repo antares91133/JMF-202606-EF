@@ -1,0 +1,762 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>JMF · Estados Financieros Personales · Cierre Junio 2026</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,400;9..144,500;9..144,600;9..144,700&family=Spline+Sans:wght@400;500;600;700&family=Spline+Sans+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+<script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js"></script>
+<style>
+:root{
+  --ink:#15171c; --ink-soft:#3a3f4a; --muted:#727a88; --line:#e7e9ee; --line-2:#f0f2f5;
+  --paper:#ffffff; --panel:#f8f9fb; --panel-2:#f2f4f8;
+  --pos:#1f9d6b; --pos-bg:#e7f5ee; --neg:#d24b3b; --neg-bg:#fbeae7; --warn:#c7902f; --warn-bg:#fbf1dc;
+  --blue:#2f5fd0; --violet:#6b57c7; --amber:#d8933a; --teal:#2a9d9a; --slate:#5b6472;
+  --rmx-blue:#003DA5; --rmx-red:#DC1C2E; --rmx-grey:#f4f5f7;
+  --shadow:0 1px 2px rgba(16,20,30,.04),0 8px 24px rgba(16,20,30,.05);
+}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth}
+body{margin:0;background:var(--paper);color:var(--ink);font-family:"Spline Sans",system-ui,sans-serif;font-size:15px;line-height:1.5;-webkit-font-smoothing:antialiased}
+.mono{font-family:"Spline Sans Mono",monospace;font-variant-numeric:tabular-nums}
+h1,h2,h3{font-family:"Fraunces",Georgia,serif;font-weight:600;letter-spacing:-.01em;margin:0}
+.wrap{max-width:1240px;margin:0 auto;padding:0 22px}
+
+/* Header */
+header{border-bottom:1px solid var(--line);background:linear-gradient(180deg,#fbfcfe,#fff)}
+.head{display:flex;flex-wrap:wrap;gap:20px;align-items:flex-end;justify-content:space-between;padding:26px 0 18px}
+.brand .eyebrow{font-size:11px;letter-spacing:.18em;text-transform:uppercase;color:var(--muted);font-weight:600}
+.brand h1{font-size:30px;line-height:1.05;margin-top:5px}
+.brand .sub{color:var(--muted);font-size:13px;margin-top:6px}
+.headline{display:flex;gap:22px;align-items:flex-end}
+.hl-metric{text-align:right}
+.hl-metric .lbl{font-size:11px;letter-spacing:.06em;text-transform:uppercase;color:var(--muted);font-weight:600}
+.hl-metric .val{font-family:"Fraunces",serif;font-size:26px;font-weight:600;line-height:1.1;margin-top:2px}
+.hl-metric .chg{font-size:12px;font-weight:600;margin-top:2px}
+.spark{width:150px;height:44px}
+
+/* Nav */
+nav{position:sticky;top:0;z-index:40;background:rgba(255,255,255,.94);backdrop-filter:blur(8px);border-bottom:1px solid var(--line)}
+.tabs{display:flex;gap:4px;overflow-x:auto;scrollbar-width:none}
+.tabs::-webkit-scrollbar{display:none}
+.tab{flex:0 0 auto;background:none;border:0;padding:14px 16px;font-family:"Spline Sans",sans-serif;font-size:13.5px;font-weight:600;color:var(--muted);cursor:pointer;border-bottom:2px solid transparent;white-space:nowrap;transition:color .15s}
+.tab:hover{color:var(--ink-soft)}
+.tab.active{color:var(--ink);border-bottom-color:var(--ink)}
+.tab .n{font-family:"Spline Sans Mono",monospace;font-size:11px;color:var(--muted);margin-right:7px}
+.tab.active .n{color:var(--ink)}
+
+/* Panels */
+main{padding:26px 0 60px}
+.view{display:none;animation:fade .35s ease}
+.view.active{display:block}
+@keyframes fade{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:none}}
+.sec-title{display:flex;align-items:baseline;gap:12px;margin:30px 0 14px}
+.sec-title:first-child{margin-top:4px}
+.sec-title h2{font-size:20px}
+.sec-title .tag{font-size:11px;letter-spacing:.06em;text-transform:uppercase;color:var(--muted);font-weight:600}
+.note{font-size:12.5px;color:var(--muted);margin:8px 0}
+
+/* KPI strip */
+.kpis{display:grid;grid-template-columns:repeat(5,1fr);gap:12px}
+.kpi{background:var(--paper);border:1px solid var(--line);border-radius:12px;padding:14px 15px;box-shadow:var(--shadow);transition:transform .15s,box-shadow .15s}
+.kpi:hover{transform:translateY(-2px);box-shadow:0 6px 22px rgba(16,20,30,.09)}
+.kpi .k-lbl{font-size:11px;letter-spacing:.04em;text-transform:uppercase;color:var(--muted);font-weight:600;line-height:1.25}
+.kpi .k-val{font-family:"Fraunces",serif;font-size:23px;font-weight:600;margin-top:8px;line-height:1.05}
+.kpi .k-chg{font-size:12px;font-weight:600;margin-top:5px;display:inline-flex;align-items:center;gap:5px}
+.kpi .k-sub{font-size:11px;color:var(--muted);margin-top:3px}
+.up{color:var(--pos)} .down{color:var(--neg)} .flat{color:var(--muted)}
+.pill{display:inline-block;padding:2px 8px;border-radius:20px;font-size:11px;font-weight:600}
+.pill.ok{background:var(--pos-bg);color:var(--pos)} .pill.bad{background:var(--neg-bg);color:var(--neg)} .pill.warn{background:var(--warn-bg);color:var(--warn)}
+
+/* Grid + cards */
+.grid{display:grid;gap:16px;margin-top:8px}
+.g2{grid-template-columns:1fr 1fr}
+.g3{grid-template-columns:1fr 1fr 1fr}
+.g23{grid-template-columns:1.5fr 1fr}
+.g32{grid-template-columns:1fr 1.5fr}
+.card{background:var(--paper);border:1px solid var(--line);border-radius:14px;padding:16px 18px;box-shadow:var(--shadow)}
+.card h3{font-size:15px;font-weight:600}
+.card .csub{font-size:12px;color:var(--muted);margin-top:2px;margin-bottom:8px}
+.chart-box{position:relative;width:100%}
+.h260{height:260px}.h300{height:300px}.h320{height:320px}.h220{height:220px}.h200{height:200px}
+
+/* Alerts */
+.alerts{display:grid;gap:10px;grid-template-columns:1fr 1fr;margin-top:6px}
+.alert{display:flex;gap:12px;padding:13px 15px;border-radius:12px;border:1px solid var(--line);align-items:flex-start}
+.alert .ic{font-size:16px;line-height:1.2;margin-top:1px}
+.alert .t{font-weight:600;font-size:13.5px;margin-bottom:2px}
+.alert .d{font-size:12.5px;color:var(--ink-soft)}
+.alert.red{background:var(--neg-bg);border-color:#f2ccc4}
+.alert.amber{background:var(--warn-bg);border-color:#eeddb4}
+.alert.green{background:var(--pos-bg);border-color:#c3e6d3}
+
+/* Tables */
+table{width:100%;border-collapse:collapse;font-size:13px}
+th,td{text-align:right;padding:8px 10px;border-bottom:1px solid var(--line-2)}
+th:first-child,td:first-child{text-align:left}
+thead th{font-size:11px;letter-spacing:.03em;text-transform:uppercase;color:var(--muted);font-weight:600;border-bottom:1px solid var(--line)}
+tbody tr:hover{background:var(--panel)}
+tfoot td{font-weight:600;border-top:2px solid var(--line);border-bottom:0}
+.tbl-scroll{overflow-x:auto}
+.num{font-family:"Spline Sans Mono",monospace;font-variant-numeric:tabular-nums}
+.dot{display:inline-block;width:8px;height:8px;border-radius:2px;margin-right:7px;vertical-align:middle}
+
+/* Footer */
+footer{border-top:1px solid var(--line);padding:22px 0 40px;color:var(--muted);font-size:12px;text-align:center}
+
+/* REMAX theming */
+.rmx header,.rmx-head{background:linear-gradient(120deg,#fff 60%,#fbfcff)}
+.rmx-banner{display:flex;align-items:center;gap:16px;padding:18px;border-radius:14px;border:1px solid var(--line);background:var(--rmx-grey);margin-bottom:6px}
+.rmx-banner .who .r1{font-family:"Fraunces",serif;font-size:20px;font-weight:600}
+.rmx-banner .who .r2{font-size:12.5px;color:var(--muted);font-weight:600;letter-spacing:.02em}
+
+@media(max-width:1000px){
+  .kpis{grid-template-columns:repeat(2,1fr)}
+  .g2,.g3,.g23,.g32{grid-template-columns:1fr}
+  .alerts{grid-template-columns:1fr}
+  .headline{width:100%;justify-content:space-between}
+}
+@media(max-width:560px){
+  .brand h1{font-size:24px}
+  .hl-metric .val{font-size:21px}
+}
+</style>
+</head>
+<body>
+<header>
+  <div class="wrap head">
+    <div class="brand">
+      <div class="eyebrow">Estados Financieros Personales · PGC-A · USD</div>
+      <h1>Panel Financiero JMF</h1>
+      <div class="sub">Cierre a 30 junio 2026 · Normativa contable del Principado de Andorra · Importes en USD salvo indicación</div>
+    </div>
+    <div class="headline">
+      <canvas class="spark" id="sparkPat"></canvas>
+      <div class="hl-metric">
+        <div class="lbl">Patrimonio neto</div>
+        <div class="val mono">38.760 $</div>
+        <div class="chg down" id="hlChg">▼ 12,0% vs mayo</div>
+      </div>
+    </div>
+  </div>
+  <nav>
+    <div class="wrap">
+      <div class="tabs" id="tabs">
+        <button class="tab active" data-v="patrimonio"><span class="n">01</span>Patrimonio y Liquidez</button>
+        <button class="tab" data-v="cripto"><span class="n">02</span>Criptoactivos</button>
+        <button class="tab" data-v="iyg"><span class="n">03</span>Ingresos y Gastos</button>
+        <button class="tab" data-v="qq"><span class="n">04</span>Ing. vs Gas. QQ</button>
+        <button class="tab" data-v="remax"><span class="n">05</span>RE/MAX</button>
+      </div>
+    </div>
+  </nav>
+</header>
+
+<main class="wrap">
+<!-- ================= 01 · PATRIMONIO Y LIQUIDEZ ================= -->
+<section class="view active" id="v-patrimonio">
+  <div class="kpis" id="kpiPat"></div>
+
+  <div class="sec-title"><h2>Alertas de gestión</h2><span class="tag">Lectura del cierre</span></div>
+  <div class="alerts">
+    <div class="alert red"><div class="ic">🔴</div><div><div class="t">Erosión patrimonial sostenida</div><div class="d">El patrimonio neto cae de 78.118 $ (jul-25) a 38.760 $ (jun-26): <b>−50,4%</b> en doce meses. El origen es casi íntegramente la cartera cripto.</div></div></div>
+    <div class="alert red"><div class="ic">🔴</div><div><div class="t">Concentración BTC extrema</div><div class="d">Bitcoin representa el <b>81,9%</b> de los criptoactivos. Un único activo determina el resultado de todo el patrimonio financiero.</div></div></div>
+    <div class="alert amber"><div class="ic">🟡</div><div><div class="t">Base de ingresos recurrentes reducida</div><div class="d">El ingreso Andorpel (salario + extraordinarios − dividendos) cae de ~2.270 $/mes a ~720 $/mes. La renta estable se ha contraído mientras el gasto se mantiene.</div></div></div>
+    <div class="alert amber"><div class="ic">🟡</div><div><div class="t">Liquidez en mínimos de 12 meses</div><div class="d">Efectivo y bancos: 2.575 $ frente a 8.737 $ (ago-25). El colchón cubre ~0,75 meses de gasto. Superávit de caja de junio apenas positivo (+50 $).</div></div></div>
+    <div class="alert green"><div class="ic">🟢</div><div><div class="t">RE/MAX activa ingresos por primera vez</div><div class="d">Junio cierra las primeras comisiones: ingreso neto 2.634 $ y resultado de actividad <b>+1.539 $</b>. Punto de inflexión comercial tras 9 meses de coste.</div></div></div>
+    <div class="alert green"><div class="ic">🟢</div><div><div class="t">Perfil crediticio sano y sin mora</div><div class="d">Situación BCRA <b>1 — Normal</b>. Utilización de líneas del 4,1%. Pasivo total 1.303 $, solo tarjetas revolving. Amplio margen de financiación no utilizado.</div></div></div>
+  </div>
+
+  <div class="sec-title"><h2>Evolución patrimonial</h2><span class="tag">12 meses</span></div>
+  <div class="grid g23">
+    <div class="card"><h3>Activos, capital y efectivo</h3><div class="csub">Efectivo en eje secundario (dcha.)</div><div class="chart-box h320"><canvas id="cPatLine"></canvas></div></div>
+    <div class="card"><h3>Composición del activo</h3><div class="csub">Junio 2026 · 40.063 $</div><div class="chart-box h320"><canvas id="cActivo"></canvas></div></div>
+  </div>
+  <div class="grid g2">
+    <div class="card"><h3>Superávit / déficit de caja mensual</h3><div class="csub">Cobrado vs pagado</div><div class="chart-box h260"><canvas id="cCaja"></canvas></div></div>
+    <div class="card"><h3>Ratio de liquidez</h3><div class="csub">Activo corriente / pasivo corriente (veces)</div><div class="chart-box h260"><canvas id="cLiq"></canvas></div></div>
+  </div>
+
+  <div class="sec-title"><h2>Crédito bancario</h2><span class="tag">Nosis · Equifax · BCRA</span></div>
+  <div class="note">Importes de deuda originados en ARS. Conversión USD orientativa al tipo estimado ≈ 1.150 ARS/USD (derivado de los propios libros; <b>a confirmar</b>).</div>
+  <div class="kpis" id="kpiCred" style="grid-template-columns:repeat(4,1fr)"></div>
+  <div class="grid g2" style="margin-top:16px">
+    <div class="card"><h3>Deuda por entidad</h3><div class="csub">Central de Deudores BCRA · may-2026 · miles ARS</div><div class="chart-box h260"><canvas id="cDeudaEnt"></canvas></div></div>
+    <div class="card"><h3>Utilización de líneas de crédito</h3><div class="csub">Crédito renovable · Equifax</div><div class="chart-box h260"><canvas id="cUtil"></canvas></div></div>
+  </div>
+  <div class="grid g32">
+    <div class="card"><h3>Detalle de tarjetas y líneas</h3><div class="csub">Situación individual · saldos en ARS</div><div class="tbl-scroll" id="tCards"></div></div>
+    <div class="card"><h3>Evolución de deuda en el sistema</h3><div class="csub">Total informado BCRA · miles ARS</div><div class="chart-box h260"><canvas id="cDeudaEvol"></canvas></div></div>
+  </div>
+</section>
+
+<!-- ================= 02 · CRIPTOACTIVOS ================= -->
+<section class="view" id="v-cripto">
+  <div class="kpis" id="kpiCripto"></div>
+  <div class="alerts" style="grid-template-columns:1fr">
+    <div class="alert red"><div class="ic">🔴</div><div><div class="t">Cartera concentrada y en tendencia bajista estructural</div><div class="d">Valor cripto: 33.357 $ (jul-25) → 14.314 $ (jun-26), <b>−57%</b>. P&amp;L acumulado del ejercicio 2026: <b>−7.697 $</b>. BTC concentra el 81,9%: sin diversificación efectiva, la cartera es una posición direccional apalancada al bitcoin.</div></div></div>
+  </div>
+  <div class="grid g2">
+    <div class="card"><h3>Distribución por criptoactivo</h3><div class="csub">Junio 2026 · 14.314 $</div><div class="chart-box h320"><canvas id="cCriptoDist"></canvas></div></div>
+    <div class="card"><h3>Evolución del valor total</h3><div class="csub">12 meses · USD</div><div class="chart-box h320"><canvas id="cCriptoEvol"></canvas></div></div>
+  </div>
+  <div class="grid" style="grid-template-columns:1fr">
+    <div class="card"><h3>P&amp;L cripto mensual</h3><div class="csub">Resultado del período (grupo 770) · USD</div><div class="chart-box h260"><canvas id="cCriptoPL"></canvas></div></div>
+  </div>
+  <div class="sec-title"><h2>Posiciones</h2><span class="tag">Detalle completo</span></div>
+  <div class="card"><div class="tbl-scroll" id="tCriptoPos"></div></div>
+  <div class="sec-title"><h2>Variación interanual</h2><span class="tag">jun-25 vs jun-26</span></div>
+  <div class="card"><div class="tbl-scroll" id="tCriptoYoY"></div></div>
+</section>
+
+<!-- ================= 03 · INGRESOS Y GASTOS ================= -->
+<section class="view" id="v-iyg">
+  <div class="kpis" id="kpiIYG"></div>
+  <div class="sec-title"><h2>Ingresos</h2><span class="tag">Por fuente · 12 meses</span></div>
+  <div class="grid" style="grid-template-columns:1fr">
+    <div class="card"><h3>Composición de ingresos por mes</h3><div class="csub">Andorpel · RE/MAX · Cripto (770) · Dif. cambio · Regalos · USD</div><div class="chart-box h300"><canvas id="cIngStack"></canvas></div></div>
+  </div>
+  <div class="note">Nota contable: el resultado de criptoactivos (grupo 770) se registra como ingreso/pérdida en el estado de resultados. Cuando el bitcoin cae, la línea de ingresos se vuelve negativa aunque no haya venta. Esto explica los meses con «ingreso» negativo.</div>
+
+  <div class="sec-title"><h2>Gastos</h2><span class="tag">Por grupo contable · 12 meses</span></div>
+  <div class="grid g23">
+    <div class="card"><h3>Evolución de gastos por grupo</h3><div class="csub">Barras apiladas · USD</div><div class="chart-box h320"><canvas id="cGasStack"></canvas></div></div>
+    <div class="card"><h3>Composición del gasto</h3><div class="csub">Junio 2026 · 3.429 $</div><div class="chart-box h320"><canvas id="cGasDona"></canvas></div></div>
+  </div>
+  <div class="card"><h3>Detalle del gasto de junio por grupo</h3><div class="csub">Con desglose de conceptos principales</div><div class="tbl-scroll" id="tGasDetalle"></div></div>
+
+  <div class="grid g2">
+    <div class="card"><h3>Beneficio neto mensual</h3><div class="csub">USD</div><div class="chart-box h260"><canvas id="cBN"></canvas></div></div>
+    <div class="card"><h3>ROA mensual</h3><div class="csub">Beneficio neto / activos totales (%)</div><div class="chart-box h260"><canvas id="cROA"></canvas></div></div>
+  </div>
+  <div class="sec-title"><h2>Resumen por ejercicio</h2><span class="tag">Cerrados + en curso</span></div>
+  <div class="card"><div class="tbl-scroll" id="tEjercicios"></div></div>
+</section>
+
+<!-- ================= 04 · ING vs GAS QQ ================= -->
+<section class="view" id="v-qq">
+  <div class="kpis" id="kpiQQ"></div>
+  <div class="alerts" style="grid-template-columns:1fr">
+    <div class="alert amber"><div class="ic">🟡</div><div><div class="t">El resultado trimestral depende del ciclo cripto, no de la operativa</div><div class="d">Los ingresos contables oscilan entre +24.768 $ (Q4-24, rally BTC) y −6.388 $ (Q4-25, caída BTC). El gasto es mucho más estable (4.916–10.979 $). El desglose por fuente separa lo recurrente de la valoración cripto.</div></div></div>
+  </div>
+  <div class="grid g2">
+    <div class="card"><h3>Ingresos vs gastos por trimestre</h3><div class="csub">8 trimestres · contable (incl. cripto) · USD</div><div class="chart-box h300"><canvas id="cQQBars"></canvas></div></div>
+    <div class="card"><h3>Evolución superpuesta</h3><div class="csub">Ingresos y gastos · brecha sombreada</div><div class="chart-box h300"><canvas id="cQQLines"></canvas></div></div>
+  </div>
+  <div class="grid g2">
+    <div class="card"><h3>Resultado neto por trimestre</h3><div class="csub">USD</div><div class="chart-box h260"><canvas id="cQQNeto"></canvas></div></div>
+    <div class="card"><h3>Margen neto trimestral</h3><div class="csub">Resultado / ingresos · referencia 0%</div><div class="chart-box h260"><canvas id="cQQMargen"></canvas></div></div>
+  </div>
+  <div class="sec-title"><h2>Resumen trimestral</h2><span class="tag">Con totales y promedios</span></div>
+  <div class="card"><div class="tbl-scroll" id="tQQResumen"></div></div>
+  <div class="grid g2">
+    <div class="card"><h3>Desglose de ingresos por fuente</h3><div class="csub">% sobre ingreso recurrente · por trimestre</div><div class="tbl-scroll" id="tQQIng"></div></div>
+    <div class="card"><h3>Desglose de gastos por grupo</h3><div class="csub">Principales grupos · por trimestre</div><div class="tbl-scroll" id="tQQGas"></div></div>
+  </div>
+</section>
+
+<!-- ================= 05 · REMAX ================= -->
+<section class="view rmx" id="v-remax">
+  <div class="rmx-banner">
+    <svg width="46" height="58" viewBox="0 0 46 58" aria-hidden="true">
+      <path d="M23 2C13 2 6 9.5 6 19c0 8.2 8 17.5 14.4 24.8.9 1 2.3 1 3.2 0C34 36.5 40 27.2 40 19 40 9.5 33 2 23 2Z" fill="#fff" stroke="#003DA5" stroke-width="2"/>
+      <path d="M6 15h34" stroke="#003DA5" stroke-width="4"/>
+      <path d="M6 22h34" stroke="#DC1C2E" stroke-width="4"/>
+      <path d="M6 29h34" stroke="#003DA5" stroke-width="4"/>
+      <rect x="18" y="45" width="10" height="9" rx="1.5" fill="#333"/>
+      <path d="M19 45l4-4 4 4" fill="none" stroke="#333" stroke-width="2"/>
+    </svg>
+    <div class="who"><div class="r1">Actividad Inmobiliaria</div><div class="r2">Agente Inmobiliario — RE/MAX EXPRESS</div></div>
+  </div>
+  <div class="alerts" style="grid-template-columns:1fr">
+    <div class="alert green"><div class="ic">🟢</div><div><div class="t">Primer cierre de operaciones en junio 2026</div><div class="d">Tras nueve meses de gasto sin comisiones, junio registra ingreso bruto de 4.154 $ (punta compradora 841 $ + vendedora 3.040 $ + escribanía 273 $), menos comisiones a terceros 1.520 $ = <b>ingreso neto 2.634 $</b>. Con 1.095 $ de gasto operativo, el resultado de la actividad es <b>+1.539 $</b>. Diagnóstico: la actividad deja de ser centro de coste. Falta consolidar recurrencia.</div></div></div>
+  </div>
+  <div class="kpis" id="kpiRMX"></div>
+  <div class="grid g2">
+    <div class="card"><h3>Ingresos vs gastos por período</h3><div class="csub">Actividad 752 · USD</div><div class="chart-box h300"><canvas id="cRMXBars"></canvas></div></div>
+    <div class="card"><h3>Resultado neto + proyección</h3><div class="csub">Histórico y regresión lineal (3 períodos)</div><div class="chart-box h300"><canvas id="cRMXProy"></canvas></div></div>
+  </div>
+  <div class="grid g2">
+    <div class="card"><h3>Composición de gastos RE/MAX</h3><div class="csub">Junio 2026 · 1.095 $</div><div class="chart-box h300"><canvas id="cRMXGas"></canvas></div></div>
+    <div class="card"><h3>Composición de ingresos RE/MAX</h3><div class="csub">Junio 2026 · bruto 4.154 $</div><div class="chart-box h300"><canvas id="cRMXIng"></canvas></div></div>
+  </div>
+  <div class="sec-title"><h2>Detalle por subcuenta</h2><span class="tag">Grupo 752 · últimos períodos</span></div>
+  <div class="card"><div class="tbl-scroll" id="tRMX"></div></div>
+</section>
+
+</main>
+
+<footer class="wrap">
+  JMF — Estados Financieros Personales — Generado el 1 julio 2026 — Datos expresados en USD salvo indicación contraria.<br>
+  Informe anonimizado para publicación. Tipos de cambio ARS/USD estimados: verificar contra fuente oficial antes de decisiones.
+</footer>
+
+<script id="app">
+/* ============ HELPERS ============ */
+const F={ink:'#15171c',muted:'#727a88',line:'#e7e9ee',pos:'#1f9d6b',neg:'#d24b3b',warn:'#c7902f',
+  blue:'#2f5fd0',violet:'#6b57c7',amber:'#d8933a',teal:'#2a9d9a',slate:'#5b6472',
+  rmxBlue:'#003DA5',rmxRed:'#DC1C2E'};
+Chart.defaults.font.family="'Spline Sans', sans-serif";
+Chart.defaults.font.size=12;
+Chart.defaults.color=F.muted;
+Chart.defaults.plugins.legend.labels.boxWidth=10;
+Chart.defaults.plugins.legend.labels.boxHeight=10;
+Chart.defaults.plugins.legend.labels.usePointStyle=true;
+Chart.defaults.plugins.legend.labels.padding=14;
+
+const usd=(n,d=0)=>(n<0?'−':'')+'$'+Math.abs(n).toLocaleString('es-ES',{minimumFractionDigits:d,maximumFractionDigits:d});
+const usdC=n=>(n<0?'−':'')+Math.abs(n).toLocaleString('es-ES',{minimumFractionDigits:0,maximumFractionDigits:0})+' $';
+const pct=(n,d=1)=>(n>0?'+':'')+n.toLocaleString('es-ES',{minimumFractionDigits:d,maximumFractionDigits:d})+'%';
+const cls=n=>n>0?'up':(n<0?'down':'flat');
+const arrow=n=>n>0?'▲':(n<0?'▼':'■');
+const gridLine={color:'#f0f2f5'};
+const noGrid={display:false};
+function tt(cb){return {backgroundColor:'#15171c',padding:10,titleFont:{weight:'600'},cornerRadius:8,callbacks:cb}}
+
+/* ============ DATA ============ */
+const M12=['jul-25','ago-25','sep-25','oct-25','nov-25','dic-25','ene-26','feb-26','mar-26','abr-26','may-26','jun-26'];
+
+// Balance monthly (chronological jul-25..jun-26)
+const activos =[78654,77025,76227,73703,66079,61649,58434,52160,50114,49119,45235,40063];
+const capital =[78118,76687,76058,73267,65273,61188,57541,51426,49299,48393,44049,38760];
+const efectivo=[7661,8737,7732,7218,3150,2851,2608,2060,2842,2342,2525,2575];
+const criptoM =[33357,31250,32432,30095,24588,22961,21250,16315,16915,19171,18164,14314];
+const ratioLiq=[107.4,165.8,328.4,121.1,56.1,88.7,42.7,43.8,37.4,41.5,21.8,16.4];
+const cobrado =[1996.85,3443.85,2746.11,2508.63,4196.54,2757.92,2681.98,3168.72,3877.15,2470.14,4007.52,7962.11];
+const pagado  =[-2527.16,-2367.65,-3751.21,-3022.55,-8264.92,-3057.24,-2924.74,-3716.72,-3095.35,-2969.51,-3824.70,-7912.00];
+
+// Composición activo jun-26
+const activoComp=[
+ {l:'Inv. L/P Andorpel',v:17000,c:F.slate},
+ {l:'Criptoactivos',v:14313.63,c:F.amber},
+ {l:'Cta. Cte. Andorpel',v:4399.54,c:F.teal},
+ {l:'Efectivo y bancos',v:2575.12,c:F.pos},
+ {l:'Inmov. material',v:1594.56,c:F.blue},
+ {l:'Intangibles',v:103.33,c:F.violet},
+ {l:'Depósitos',v:39.07,c:'#b8bec9'},
+ {l:'Ptes. cobro',v:37.32,c:'#d7dbe2'}
+];
+
+// Crédito (ARS miles, salvo indicado) — Nosis/Equifax/BCRA
+const ARS_USD=1150;
+const deudaEnt=[{l:'Bco Pcia Bs As',v:12134.0,c:F.violet},{l:'Bco Supervielle',v:886.0,c:F.blue}];
+const deudaEvol={labels:['dic-25','ene-26','feb-26','mar-26','abr-26','may-26'],v:[0,0,0,0,1080.0,13020.0]};
+const cards=[
+ {ent:'MasterCard · Supervielle',saldo:252657.62,limite:10600000,pmin:72280},
+ {ent:'VISA · Supervielle',saldo:113224,limite:10659087,pmin:26534},
+ {ent:'VISA · Pcia Bs As',saldo:103984,limite:16000000,pmin:11509},
+ {ent:'Descubierto ICBC (cta. cte.)',saldo:1548021,limite:12000000,pmin:101276}
+];
+const utilUsado=2017887, utilDisp=47241200; // ARS, Equifax renovable
+
+// Cripto detalle jun-26 (valor USD)
+const criptoPos=[
+ {a:'BTC · Greenaddress',v:11705.36},{a:'ALGO · Exodus',v:837.87},{a:'SOL · Phantom',v:430.35},
+ {a:'DOT · Binance',v:516.19},{a:'ADA · Yoroi',v:292.22},{a:'ETH · Metamask',v:253.02},
+ {a:'BNB · Binance',v:80.62},{a:'XLM · Nexo',v:39.68},{a:'MNT · Bybit',v:33.79},
+ {a:'AVAX · Binance',v:29.67},{a:'BTC · Exodus',v:19.75},{a:'SCRT · Keplr',v:19.23},
+ {a:'BNB · Metamask',v:18.50},{a:'NEXO',v:7.71},{a:'EGLD · xPortal',v:6.75},
+ {a:'MATIC · Metamask',v:6.33},{a:'FET · Kucoin',v:5.71},{a:'KAVA · Keplr',v:4.87},
+ {a:'GMT · Phantom',v:2.20},{a:'SIS · Bybit',v:1.78},{a:'DOT · Fearless',v:0.98},
+ {a:'QI · Metamask',v:0.39},{a:'NUM · Kucoin',v:0.36},{a:'TIME · Kucoin',v:0.30}
+];
+const criptoTotal=14313.63, criptoPrev=18164.03;
+// P&L mensual (770)
+const criptoPL=[3929.17,-2107.61,1182.48,-2336.70,-5507.04,-1327.10,-1711.58,-4184.20,600.19,2256.20,-807.39,-3850.40];
+// YoY jun-25 vs jun-26 (valor) por activo agregado
+const criptoYoY=[
+ {a:'BTC (Greenaddress+Exodus)',y25:22132.44,y26:11725.11},
+ {a:'ALGO',y25:1793.00,y26:837.87},
+ {a:'DOT (Binance+Fearless)',y25:2068.61,y26:517.17},
+ {a:'SOL',y25:837.72,y26:430.35},
+ {a:'ADA',y25:691.65,y26:292.22},
+ {a:'ETH',y25:399.29,y26:253.02},
+ {a:'BNB (Binance+Metamask)',y25:116.52,y26:99.12},
+ {a:'MKR',y25:981.26,y26:0.00},
+ {a:'Resto',y25:407.96,y26:56.35}
+];
+
+// Ingresos por fuente (12m, cronológico) — USD
+const ingAndorpel=[2272.80,2213.91,2228.51,2211.93,1325.40,1163.63,650.86,676.04,700.55,722.81,720.90,722.26];
+const ingRemax   =[0,0,0,-166.53,-426.02,-341.51,-577.46,-503.66,-679.14,-614.88,-764.09,1539.26];
+const ingCripto  =criptoPL.slice();
+const ingFX      =[-1826.54,784.26,-1702.08,51.06,-318.01,-967.72,557.71,408.25,78.39,31.22,20.19,-271.01];
+const ingReg     =[0,0,0,250.21,0,0,0,0,0,0,0,0];
+
+// Gastos por grupo (12m) — USD
+const gruposGasto=[
+ {k:'Consumo (60)',c:F.amber,v:[264.32,284.83,187.49,589.59,519.96,316.08,195.82,235.04,317.68,560.75,486.17,480.64]},
+ {k:'Vivienda/Servicios (62)',c:F.blue,v:[906.02,816.66,836.60,861.65,1410.41,843.19,819.71,1077.37,1017.65,1006.08,925.37,1002.92]},
+ {k:'Impuestos (63)',c:F.slate,v:[72.14,64.60,80.77,63.68,71.57,74.78,72.96,88.76,110.19,112.16,15.18,15.93]},
+ {k:'Salud y familia (64)',c:F.neg,v:[919.21,871.84,830.69,848.10,766.76,1234.45,1059.80,986.86,1171.06,1392.89,1637.47,1373.53]},
+ {k:'Masonería (65)',c:F.violet,v:[193.31,196.06,265.40,307.72,213.91,43.97,361.33,31.29,101.27,99.20,331.51,400.04]},
+ {k:'Financieros (66)',c:F.teal,v:[13.78,-47.24,1.74,6.33,1.99,2.90,5.02,46.07,46.53,53.58,1.61,2.70]},
+ {k:'Amortizaciones (68)',c:'#b8bec9',v:[135.09,135.09,135.10,123.85,83.38,97.20,51.75,46.33,62.23,77.42,115.97,153.50]}
+];
+// Gasto jun-26 desglose detalle
+const gasDetalle=[
+ {g:'649 · Familiares',v:957.67,d:'Cuota alimentaria Valentina 507 · Medicus 124 · Salud/farmacia 78 · Restaurantes 77 · Efectivo extra 65'},
+ {g:'621 · Vivienda',v:807.95,d:'Alquiler 605 · Expensas 174 · TSG 30'},
+ {g:'642 · Salud',v:415.86,d:'Sanidad Jesús 292 · Sanidad Belén 124'},
+ {g:'651 · Masonería',v:400.04,d:'Masticatorias 61 · Representación 28+16 · Almafuerte 25 · Consistorio A. Pike 210'},
+ {g:'602 · Aprovisionamientos',v:296.44,d:'Alimentos 211 · Ropa 66 · Equipamiento 19'},
+ {g:'607 · Gastos extra',v:184.20,d:'Salidas 57 · Restaurantes 50 · Kioscos 43 · Deporte 24'},
+ {g:'628 · Suministros',v:155.98,d:'Seguro hogar 92 · Electricidad 45 · TV/Internet 10 · Gas 9'},
+ {g:'681 · Amortizaciones',v:153.50,d:'Amortización inmovilizado material'},
+ {g:'629 · Otros servicios',v:34.79,d:'Asesoramiento jurídico y tasas'},
+ {g:'631 · Impuestos',v:15.93,d:'Deb/Créd 10 · Sellos 5 · IVA 0,3'},
+ {g:'624 · Vehículos',v:4.20,d:'Combustible / mantenimiento menor'},
+ {g:'660+668 · Financieros',v:2.70,d:'Gastos bancarios y dif. cambio'}
+];
+// BN y ROA (12m)
+const bnMensual=[1871.56,-1431.28,-628.88,-2790.95,-7993.65,-4085.27,-3646.86,-6115.29,-2126.62,-906.73,-4343.67,-5289.15];
+const roaMensual=[2.4,-1.9,-0.8,-3.8,-12.1,-6.6,-6.2,-11.7,-4.2,-1.8,-9.6,-13.2];
+// Ejercicios
+const ejercicios=[
+ {y:'2023 (cerrado)',ing:'—',gas:'—',bn:-9760.02},
+ {y:'2024 (cerrado)',ing:53646.77,gas:24270.07,bn:39848.11},
+ {y:'2025 (cerrado)',ing:16529.43,gas:36029.50,bn:-22980.51},
+ {y:'2026 (en curso, 6m)',ing:-6617.28,gas:19151.34,bn:-22428.32}
+];
+
+// QQ — 8 trimestres (cronológico Q3-24 .. Q2-26)
+const Q=['Q3·24','Q4·24','Q1·25','Q2·25','Q3·25','Q4·25','Q1·26','Q2·26'];
+const qIng=[1674.69,24767.91,-2891.09,15353.58,6974.90,-6388.40,-3984.05,-294.93];
+const qGas=[4915.66,9089.38,9405.51,10979.02,7163.50,8481.47,7904.72,10244.62];
+const qNeto=[-3240.97,15678.53,-12296.60,4374.56,-188.60,-14869.87,-11888.77,-10539.55];
+// ingresos por fuente por Q
+const qAndorpel=[5594.99,6126.22,6643.29,6529.53,6715.22,4700.96,2027.45,2165.97];
+const qCripto=[-750.09,18954.57,-8915.04,7139.17,3004.04,-9170.84,-5295.59,-2401.59];
+const qFX=[-3391.95,-312.88,-619.34,1117.93,-2744.36,-1234.67,1044.35,-219.60];
+const qRemax=[0,0,0,0,0,-934.06,-1760.26,160.29];
+const qReg=[221.74,0,0,566.95,0,250.21,0,0];
+// gastos por grupo por Q
+const qGasGrp=[
+ {k:'Vivienda (621)',v:[1058.57,1544.23,2204.43,2079.25,2239.86,2096.60,2120.81,2392.34]},
+ {k:'Familiares (649)',v:[1308.29,2300.94,1758.70,2265.92,1837.41,2034.22,1967.71,3116.74]},
+ {k:'Salud (642)',v:[590.21,641.13,718.58,816.10,784.33,815.09,1250.01,1287.15]},
+ {k:'Masonería (651)',v:[623.39,1429.94,359.79,870.27,654.77,565.60,493.89,830.75]},
+ {k:'Consumo (602+607)',v:[683.82,1744.79,2708.37,3290.40,736.64,1425.63,748.54,1527.56]},
+ {k:'Suministros (628)',v:[215.21,271.09,536.32,294.79,269.83,263.15,391.10,306.81]},
+ {k:'Impuestos (631)',v:[166.58,209.13,244.77,240.35,217.51,210.03,271.91,143.27]},
+ {k:'Otros (627+629+624)',v:[184.20,748.05,136.34,463.58,668.30,801.59,406.32,235.22]},
+ {k:'Financ.+Amort.',v:[145.79,220.34,279.55,464.52,392.22,322.70,268.67,409.54]}
+];
+
+// RE/MAX (752) — períodos con datos (cronológico)
+const rmxP=['oct-25','nov-25','dic-25','ene-26','feb-26','mar-26','abr-26','may-26','jun-26'];
+const rmxIngresos=[0,0,0,0,0,0,0,0,2633.81];
+const rmxGastos  =[166.53,426.02,341.51,577.46,503.66,679.14,614.88,764.09,1094.55];
+const rmxNeto    =[-166.53,-426.02,-341.51,-577.46,-503.66,-679.14,-614.88,-764.09,1539.26];
+const rmxGasComp=[
+ {l:'Representación',v:211.05},{l:'Publicidad SEM',v:152.80},{l:'Mantenim. vehículos',v:113.45},
+ {l:'Atenciones/dtos.',v:115.39},{l:'Combustible',v:96.69},{l:'Seguro vehículos',v:89.91},
+ {l:'SaaS',v:78.85},{l:'Oficina (franquicia)',v:65.13},{l:'Autopistas',v:44.23},
+ {l:'Documentación',v:40.56},{l:'Papelería',v:24.64},{l:'Amortización',v:24.00},
+ {l:'Formación',v:21.99},{l:'Línea tel./internet',v:15.86}
+];
+const rmxIngComp=[
+ {l:'Comisión punta vendedora',v:3039.75,c:F.rmxBlue},
+ {l:'Comisión punta compradora',v:841.21,c:'#2f5fd0'},
+ {l:'Comisión escribanías',v:272.73,c:'#7fa0e0'},
+ {l:'(−) Comisiones a terceros',v:1519.88,c:F.rmxRed}
+];
+
+/* ============ KPI RENDER ============ */
+function kpiCard(o){
+  return `<div class="kpi"><div class="k-lbl">${o.lbl}</div><div class="k-val mono">${o.val}</div>`+
+    (o.chg!==undefined?`<div class="k-chg ${o.ccls||cls(o.chgN)}">${o.chg}</div>`:'')+
+    (o.sub?`<div class="k-sub">${o.sub}</div>`:'')+`</div>`;
+}
+document.getElementById('kpiPat').innerHTML=[
+ {lbl:'Activos totales',val:usdC(40062.57),chgN:-11.4,chg:`${arrow(-1)} ${pct(-11.4)} vs mayo`},
+ {lbl:'Liquidez inmediata',val:usdC(2575.12),chgN:2.0,chg:`${arrow(1)} ${pct(2.0)} vs mayo`},
+ {lbl:'Capital (equity)',val:usdC(38759.77),chgN:-12.0,chg:`${arrow(-1)} ${pct(-12.0)} vs mayo`},
+ {lbl:'Resultado acum. 2026',val:usdC(-22428.32),ccls:'down',chg:'Ejercicio en curso · 6 meses'},
+ {lbl:'Situación BCRA',val:'1 · Normal',ccls:'up',chg:'Sin mora · util. 4,1%'}
+].map(kpiCard).join('');
+
+document.getElementById('kpiCred').innerHTML=[
+ {lbl:'Deuda total sistema',val:'13.020 k$ ARS',sub:'≈ '+usdC(13019970/ARS_USD)+' · a confirmar'},
+ {lbl:'Situación BCRA',val:'1 · Normal',ccls:'up',chg:'desde 04-2026'},
+ {lbl:'Utilización renovable',val:'4,1%',ccls:'up',chg:'95,9% disponible'},
+ {lbl:'Compromiso mensual',val:'581 k$ ARS',sub:'pago mín. tarjetas'}
+].map(kpiCard).join('');
+
+document.getElementById('kpiCripto').innerHTML=[
+ {lbl:'Valor cripto',val:usdC(14313.63),chgN:-21.2,chg:`${arrow(-1)} ${pct(-21.2)} vs mayo`},
+ {lbl:'Concentración BTC',val:'81,9%',ccls:'down',chg:'Riesgo alto'},
+ {lbl:'P&L cripto junio',val:usdC(-3850.40),ccls:'down',chg:'Mes en pérdida'},
+ {lbl:'P&L acum. 2026',val:usdC(-7697.18),ccls:'down',chg:'6 meses'},
+ {lbl:'Var. interanual valor',val:pct(-51.4),ccls:'down',chg:'jun-25 → jun-26'}
+].map(kpiCard).join('');
+
+document.getElementById('kpiIYG').innerHTML=[
+ {lbl:'Ingreso del mes',val:usdC(-1859.89),ccls:'down',chg:'Distorsión cripto (770)'},
+ {lbl:'Gasto del mes',val:usdC(3429.26),ccls:'flat',chg:`${arrow(-1)} ${pct(-2.4)} vs mayo`},
+ {lbl:'Beneficio neto mes',val:usdC(-5289.15),ccls:'down',chg:`${pct(21.8)} pérdida vs mayo`},
+ {lbl:'ROA mensual',val:pct(-13.2),ccls:'down',chg:'Ben. neto / activos'},
+ {lbl:'Resultado acum. 2026',val:usdC(-22428.32),ccls:'down',chg:'Ejercicio en curso'}
+].map(kpiCard).join('');
+
+const qIngAvg=qIng.reduce((a,b)=>a+b,0)/8, qGasAvg=qGas.reduce((a,b)=>a+b,0)/8;
+document.getElementById('kpiQQ').innerHTML=[
+ {lbl:'Ingreso Q2-26',val:usdC(-294.93),ccls:'down',chg:`${pct(-92.6)} vs Q1-26`},
+ {lbl:'Gasto Q2-26',val:usdC(10244.62),ccls:'flat',chg:`${arrow(1)} ${pct(29.6)} vs Q1-26`},
+ {lbl:'Resultado neto Q2-26',val:usdC(-10539.55),ccls:'down',chg:'Trimestre en pérdida'},
+ {lbl:'Ingreso medio trim.',val:usdC(qIngAvg),chg:'8 trimestres'},
+ {lbl:'Gasto medio trim.',val:usdC(qGasAvg),chg:'8 trimestres'}
+].map(kpiCard).join('');
+
+const rmxNetoAcum=rmxNeto.reduce((a,b)=>a+b,0);
+document.getElementById('kpiRMX').innerHTML=[
+ {lbl:'Ingresos junio',val:usdC(2633.81),ccls:'up',chg:'Primer mes con comisiones'},
+ {lbl:'Gastos junio',val:usdC(1094.55),ccls:'flat',chg:`${arrow(1)} ${pct(43.3)} vs mayo`},
+ {lbl:'Resultado neto junio',val:usdC(1539.26),ccls:'up',chg:'Actividad rentable'},
+ {lbl:'Ratio gasto/ingreso',val:'41,6%',ccls:'up',chg:'junio'},
+ {lbl:'Resultado acum. actividad',val:usdC(rmxNetoAcum),ccls:cls(rmxNetoAcum)==='up'?'up':'down',chg:'oct-25 → jun-26'}
+].map(kpiCard).join('');
+
+/* ============ CHARTS ============ */
+// spark header
+new Chart(document.getElementById('sparkPat'),{type:'line',data:{labels:M12,datasets:[{data:capital,borderColor:F.neg,borderWidth:2,fill:true,backgroundColor:'rgba(210,75,59,.10)',pointRadius:0,tension:.35}]},options:{plugins:{legend:{display:false},tooltip:{enabled:false}},scales:{x:{display:false},y:{display:false}},elements:{line:{borderJoinStyle:'round'}},maintainAspectRatio:false}});
+
+// Patrimonio line
+new Chart(document.getElementById('cPatLine'),{data:{labels:M12,datasets:[
+ {type:'line',label:'Activos totales',data:activos,borderColor:F.slate,backgroundColor:'rgba(91,100,114,.06)',borderWidth:2.5,fill:true,tension:.3,pointRadius:0,yAxisID:'y'},
+ {type:'line',label:'Capital',data:capital,borderColor:F.neg,borderWidth:2.5,tension:.3,pointRadius:0,yAxisID:'y'},
+ {type:'line',label:'Efectivo',data:efectivo,borderColor:F.pos,borderWidth:2,borderDash:[5,3],tension:.3,pointRadius:0,yAxisID:'y1'}
+]},options:{maintainAspectRatio:false,interaction:{mode:'index',intersect:false},plugins:{tooltip:tt({label:c=>c.dataset.label+': '+usdC(c.parsed.y)})},scales:{
+ y:{position:'left',grid:gridLine,ticks:{callback:v=>(v/1000)+'k'}},
+ y1:{position:'right',grid:noGrid,ticks:{callback:v=>(v/1000)+'k'}},x:{grid:noGrid}}}});
+
+// Composición activo
+new Chart(document.getElementById('cActivo'),{type:'doughnut',data:{labels:activoComp.map(x=>x.l),datasets:[{data:activoComp.map(x=>x.v),backgroundColor:activoComp.map(x=>x.c),borderWidth:2,borderColor:'#fff'}]},options:{maintainAspectRatio:false,cutout:'58%',plugins:{legend:{position:'right'},tooltip:tt({label:c=>c.label+': '+usdC(c.parsed)+' ('+(c.parsed/40062.57*100).toFixed(1)+'%)'})}}});
+
+// Caja
+new Chart(document.getElementById('cCaja'),{type:'bar',data:{labels:M12,datasets:[
+ {label:'Cobrado',data:cobrado,backgroundColor:F.pos},
+ {label:'Pagado',data:pagado.map(Math.abs).map(x=>-x),backgroundColor:'#e8a99f'}
+]},options:{maintainAspectRatio:false,plugins:{tooltip:tt({label:c=>c.dataset.label+': '+usdC(Math.abs(c.parsed.y))})},scales:{y:{grid:gridLine,ticks:{callback:v=>(v/1000)+'k'}},x:{grid:noGrid}}}});
+
+// Ratio liquidez
+new Chart(document.getElementById('cLiq'),{type:'bar',data:{labels:M12,datasets:[{label:'A. corriente / P. corriente',data:ratioLiq,backgroundColor:ratioLiq.map(v=>v<20?F.warn:F.blue)}]},options:{maintainAspectRatio:false,plugins:{legend:{display:false},tooltip:tt({label:c=>c.parsed.y.toFixed(1)+'×'})},scales:{y:{grid:gridLine,ticks:{callback:v=>v+'×'}},x:{grid:noGrid}}}});
+
+// Deuda entidad
+new Chart(document.getElementById('cDeudaEnt'),{type:'doughnut',data:{labels:deudaEnt.map(x=>x.l),datasets:[{data:deudaEnt.map(x=>x.v),backgroundColor:deudaEnt.map(x=>x.c),borderWidth:2,borderColor:'#fff'}]},options:{maintainAspectRatio:false,cutout:'58%',plugins:{legend:{position:'right'},tooltip:tt({label:c=>c.label+': '+c.parsed.toLocaleString('es-ES')+' k$ ('+(c.parsed/13020*100).toFixed(0)+'%)'})}}});
+
+// Utilización
+new Chart(document.getElementById('cUtil'),{type:'bar',data:{labels:['Crédito renovable'],datasets:[
+ {label:'Utilizado (4,1%)',data:[utilUsado],backgroundColor:F.neg},
+ {label:'Disponible (95,9%)',data:[utilDisp],backgroundColor:F.pos}
+]},options:{indexAxis:'y',maintainAspectRatio:false,plugins:{tooltip:tt({label:c=>c.dataset.label+': '+c.parsed.x.toLocaleString('es-ES')+' $ ARS'})},scales:{x:{stacked:true,grid:gridLine,ticks:{callback:v=>(v/1e6)+'M'}},y:{stacked:true,grid:noGrid}}}});
+
+// Deuda evol
+new Chart(document.getElementById('cDeudaEvol'),{type:'line',data:{labels:deudaEvol.labels,datasets:[{label:'Deuda BCRA',data:deudaEvol.v,borderColor:F.violet,backgroundColor:'rgba(107,87,199,.12)',fill:true,tension:.25,pointRadius:3}]},options:{maintainAspectRatio:false,plugins:{legend:{display:false},tooltip:tt({label:c=>c.parsed.y.toLocaleString('es-ES')+' k$ ARS'})},scales:{y:{grid:gridLine,ticks:{callback:v=>(v/1000)+'M'}},x:{grid:noGrid}}}});
+
+// Cripto dist
+new Chart(document.getElementById('cCriptoDist'),{type:'doughnut',data:{labels:criptoPos.slice(0,8).map(x=>x.a).concat(['Resto']),datasets:[{data:criptoPos.slice(0,8).map(x=>x.v).concat([criptoPos.slice(8).reduce((a,b)=>a+b.v,0)]),backgroundColor:['#e8963a','#2a9d9a','#6b57c7','#2f5fd0','#5b6472','#1f9d6b','#c99a3a','#8a93a3','#d7dbe2'],borderWidth:2,borderColor:'#fff'}]},options:{maintainAspectRatio:false,cutout:'58%',plugins:{legend:{position:'right'},tooltip:tt({label:c=>c.label+': '+usdC(c.parsed,0)+' ('+(c.parsed/criptoTotal*100).toFixed(1)+'%)'})}}});
+
+// Cripto evol
+new Chart(document.getElementById('cCriptoEvol'),{type:'line',data:{labels:M12,datasets:[{label:'Valor cripto',data:criptoM,borderColor:F.amber,backgroundColor:'rgba(216,147,58,.12)',fill:true,tension:.3,pointRadius:0,borderWidth:2.5}]},options:{maintainAspectRatio:false,plugins:{legend:{display:false},tooltip:tt({label:c=>usdC(c.parsed.y)})},scales:{y:{grid:gridLine,ticks:{callback:v=>(v/1000)+'k'}},x:{grid:noGrid}}}});
+
+// Cripto PL
+new Chart(document.getElementById('cCriptoPL'),{type:'bar',data:{labels:M12,datasets:[{data:criptoPL,backgroundColor:criptoPL.map(v=>v>=0?F.pos:F.neg)}]},options:{maintainAspectRatio:false,plugins:{legend:{display:false},tooltip:tt({label:c=>usdC(c.parsed.y)})},scales:{y:{grid:gridLine,ticks:{callback:v=>(v/1000)+'k'}},x:{grid:noGrid}}}});
+
+// Ingresos stack
+const ingDS=[
+ {label:'Andorpel (754)',data:ingAndorpel,backgroundColor:F.teal},
+ {label:'RE/MAX (752)',data:ingRemax,backgroundColor:F.rmxBlue},
+ {label:'Cripto (770)',data:ingCripto,backgroundColor:F.amber},
+ {label:'Dif. cambio (768)',data:ingFX,backgroundColor:F.slate},
+ {label:'Regalos (740)',data:ingReg,backgroundColor:F.violet}
+];
+new Chart(document.getElementById('cIngStack'),{type:'bar',data:{labels:M12,datasets:ingDS},options:{maintainAspectRatio:false,plugins:{tooltip:tt({label:c=>c.dataset.label+': '+usdC(c.parsed.y)})},scales:{x:{stacked:true,grid:noGrid},y:{stacked:true,grid:gridLine,ticks:{callback:v=>(v/1000)+'k'}}}}});
+
+// Gastos stack
+new Chart(document.getElementById('cGasStack'),{type:'bar',data:{labels:M12,datasets:gruposGasto.map(g=>({label:g.k,data:g.v,backgroundColor:g.c}))},options:{maintainAspectRatio:false,plugins:{legend:{position:'bottom'},tooltip:tt({label:c=>c.dataset.label+': '+usdC(c.parsed.y)})},scales:{x:{stacked:true,grid:noGrid},y:{stacked:true,grid:gridLine,ticks:{callback:v=>(v/1000)+'k'}}}}});
+
+// Gasto dona jun
+const gd=gasDetalle.slice().sort((a,b)=>b.v-a.v);
+new Chart(document.getElementById('cGasDona'),{type:'doughnut',data:{labels:gd.map(x=>x.g),datasets:[{data:gd.map(x=>x.v),backgroundColor:['#d24b3b','#2f5fd0','#1f9d6b','#6b57c7','#d8933a','#c7902f','#2a9d9a','#b8bec9','#8a93a3','#d7dbe2','#e2e5ea','#eef0f3'],borderWidth:2,borderColor:'#fff'}]},options:{maintainAspectRatio:false,cutout:'58%',plugins:{legend:{position:'right',labels:{boxWidth:9,font:{size:11}}},tooltip:tt({label:c=>c.label+': '+usdC(c.parsed)+' ('+(c.parsed/3429.26*100).toFixed(1)+'%)'})}}});
+
+// BN
+new Chart(document.getElementById('cBN'),{type:'bar',data:{labels:M12,datasets:[{data:bnMensual,backgroundColor:bnMensual.map(v=>v>=0?F.pos:F.neg)}]},options:{maintainAspectRatio:false,plugins:{legend:{display:false},tooltip:tt({label:c=>usdC(c.parsed.y)})},scales:{y:{grid:gridLine,ticks:{callback:v=>(v/1000)+'k'}},x:{grid:noGrid}}}});
+
+// ROA
+new Chart(document.getElementById('cROA'),{type:'line',data:{labels:M12,datasets:[{data:roaMensual,borderColor:F.blue,backgroundColor:'rgba(47,95,208,.10)',fill:true,tension:.3,pointRadius:2,borderWidth:2}]},options:{maintainAspectRatio:false,plugins:{legend:{display:false},tooltip:tt({label:c=>pct(c.parsed.y)})},scales:{y:{grid:gridLine,ticks:{callback:v=>v+'%'}},x:{grid:noGrid}}}});
+
+// QQ bars
+new Chart(document.getElementById('cQQBars'),{type:'bar',data:{labels:Q,datasets:[
+ {label:'Ingresos',data:qIng,backgroundColor:F.pos},
+ {label:'Gastos',data:qGas,backgroundColor:F.neg}
+]},options:{maintainAspectRatio:false,plugins:{tooltip:tt({label:c=>c.dataset.label+': '+usdC(c.parsed.y)})},scales:{y:{grid:gridLine,ticks:{callback:v=>(v/1000)+'k'}},x:{grid:noGrid}}}});
+
+// QQ lines with gap
+new Chart(document.getElementById('cQQLines'),{type:'line',data:{labels:Q,datasets:[
+ {label:'Ingresos',data:qIng,borderColor:F.pos,backgroundColor:'rgba(31,157,107,.10)',fill:'+1',tension:.3,pointRadius:2,borderWidth:2},
+ {label:'Gastos',data:qGas,borderColor:F.neg,tension:.3,pointRadius:2,borderWidth:2}
+]},options:{maintainAspectRatio:false,plugins:{tooltip:tt({label:c=>c.dataset.label+': '+usdC(c.parsed.y)})},scales:{y:{grid:gridLine,ticks:{callback:v=>(v/1000)+'k'}},x:{grid:noGrid}}}});
+
+// QQ neto
+new Chart(document.getElementById('cQQNeto'),{type:'bar',data:{labels:Q,datasets:[{data:qNeto,backgroundColor:qNeto.map(v=>v>=0?F.pos:F.neg)}]},options:{maintainAspectRatio:false,plugins:{legend:{display:false},tooltip:tt({label:c=>usdC(c.parsed.y)})},scales:{y:{grid:gridLine,ticks:{callback:v=>(v/1000)+'k'}},x:{grid:noGrid}}}});
+
+// QQ margen
+const qMargen=qNeto.map((n,i)=>qIng[i]!==0?(n/qIng[i]*100):0);
+new Chart(document.getElementById('cQQMargen'),{type:'line',data:{labels:Q,datasets:[{data:qMargen,borderColor:F.violet,tension:.3,pointRadius:3,borderWidth:2,segment:{borderColor:c=>c.p1.parsed.y<0?F.neg:F.pos}}]},options:{maintainAspectRatio:false,plugins:{legend:{display:false},tooltip:tt({label:c=>c.parsed.y.toFixed(0)+'%'})},scales:{y:{grid:gridLine,ticks:{callback:v=>v+'%'}},x:{grid:noGrid}}}});
+
+// RMX bars
+new Chart(document.getElementById('cRMXBars'),{type:'bar',data:{labels:rmxP,datasets:[
+ {label:'Ingresos',data:rmxIngresos,backgroundColor:F.rmxBlue},
+ {label:'Gastos',data:rmxGastos.map(x=>-x),backgroundColor:F.rmxRed}
+]},options:{maintainAspectRatio:false,plugins:{tooltip:tt({label:c=>c.dataset.label+': '+usdC(Math.abs(c.parsed.y),0)})},scales:{y:{grid:gridLine,ticks:{callback:v=>(v/1000)+'k'}},x:{grid:noGrid}}}});
+
+// RMX proyección (regresión lineal sobre neto)
+(function(){
+ const y=rmxNeto, n=y.length, xs=[...Array(n).keys()];
+ const mx=xs.reduce((a,b)=>a+b,0)/n, my=y.reduce((a,b)=>a+b,0)/n;
+ let num=0,den=0; xs.forEach((x,i)=>{num+=(x-mx)*(y[i]-my);den+=(x-mx)**2});
+ const b=num/den, a=my-b*mx;
+ let ssRes=0,ssTot=0; xs.forEach((x,i)=>{const p=a+b*x;ssRes+=(y[i]-p)**2;ssTot+=(y[i]-my)**2});
+ const r2=1-ssRes/ssTot;
+ const fut=['jul-26','ago-26','sep-26'];
+ const labels=rmxP.concat(fut);
+ const trend=labels.map((_,i)=>a+b*i);
+ const proj=labels.map((_,i)=>i>=n?a+b*i:null);
+ new Chart(document.getElementById('cRMXProy'),{data:{labels,datasets:[
+  {type:'line',label:'Resultado neto',data:y.concat([null,null,null]),borderColor:F.rmxBlue,backgroundColor:'rgba(0,61,165,.08)',fill:true,tension:.25,pointRadius:3,borderWidth:2.5},
+  {type:'line',label:'Proyección',data:proj,borderColor:F.rmxRed,borderDash:[6,4],tension:0,pointRadius:3,borderWidth:2},
+  {type:'line',label:`Tendencia (R²=${r2.toFixed(2)})`,data:trend,borderColor:'rgba(120,120,120,.5)',borderDash:[2,3],pointRadius:0,borderWidth:1.5}
+ ]},options:{maintainAspectRatio:false,plugins:{tooltip:tt({label:c=>c.dataset.label+': '+(c.parsed.y==null?'—':usdC(c.parsed.y,0))})},scales:{y:{grid:gridLine,ticks:{callback:v=>(v/1000)+'k'}},x:{grid:noGrid}}}});
+})();
+
+// RMX gastos comp
+const rgc=rmxGasComp.slice().sort((a,b)=>b.v-a.v);
+new Chart(document.getElementById('cRMXGas'),{type:'doughnut',data:{labels:rgc.map(x=>x.l),datasets:[{data:rgc.map(x=>x.v),backgroundColor:['#003DA5','#1a52b0','#3366bb','#4d7ac6','#6688d0','#809ddb','#99b1e5','#b3c5f0','#c2d0f2','#d1dbf5','#dfe6f8','#eaeff9','#f0f4fc','#f6f8fe'],borderWidth:2,borderColor:'#fff'}]},options:{maintainAspectRatio:false,cutout:'56%',plugins:{legend:{position:'right',labels:{boxWidth:9,font:{size:10.5}}},tooltip:tt({label:c=>c.label+': '+usdC(c.parsed,0)+' ('+(c.parsed/1094.55*100).toFixed(1)+'%)'})}}});
+
+// RMX ingresos comp
+new Chart(document.getElementById('cRMXIng'),{type:'doughnut',data:{labels:rmxIngComp.map(x=>x.l),datasets:[{data:rmxIngComp.map(x=>x.v),backgroundColor:rmxIngComp.map(x=>x.c),borderWidth:2,borderColor:'#fff'}]},options:{maintainAspectRatio:false,cutout:'56%',plugins:{legend:{position:'right',labels:{boxWidth:9,font:{size:11}}},tooltip:tt({label:c=>c.label+': '+usdC(c.parsed,0)})}}});
+
+/* ============ TABLES ============ */
+function T(head,rows,foot){
+ let h='<table><thead><tr>'+head.map((x,i)=>`<th${i===0?'':' class="num"'}>${x}</th>`).join('')+'</tr></thead><tbody>';
+ h+=rows.map(r=>'<tr>'+r.map((c,i)=>`<td${i===0?'':' class="num"'}>${c}</td>`).join('')+'</tr>').join('');
+ h+='</tbody>'+(foot?'<tfoot><tr>'+foot.map((c,i)=>`<td${i===0?'':' class="num"'}>${c}</td>`).join('')+'</tr></tfoot>':'')+'</table>';
+ return h;
+}
+
+// Tarjetas
+document.getElementById('tCards').innerHTML=T(
+ ['Entidad / línea','Saldo ARS','Límite ARS','% uso','Pago mín. ARS','Sit.'],
+ cards.map(c=>[c.ent,c.saldo.toLocaleString('es-ES'),c.limite.toLocaleString('es-ES'),(c.saldo/c.limite*100).toFixed(1)+'%',c.pmin.toLocaleString('es-ES'),'<span class="pill ok">1</span>'])
+);
+
+// Cripto posiciones
+document.getElementById('tCriptoPos').innerHTML=T(
+ ['Activo','Valor USD','% cartera','Var. vs mayo'],
+ (function(){
+   const prev={'BTC · Greenaddress':14670.36,'ALGO · Exodus':1274.60,'SOL · Phantom':485.59,'DOT · Binance':744.46,'ADA · Yoroi':292.22,'ETH · Metamask':323.50,'BNB · Binance':104.71,'XLM · Nexo':58.06,'MNT · Bybit':53.85,'AVAX · Binance':40.66,'BTC · Exodus':24.74,'SCRT · Keplr':18.93,'BNB · Metamask':24.38,'NEXO':9.34,'EGLD · xPortal':9.65,'MATIC · Metamask':8.23,'FET · Kucoin':8.91,'KAVA · Keplr':4.84,'GMT · Phantom':2.99,'SIS · Bybit':1.42,'DOT · Fearless':1.22,'QI · Metamask':0.54,'NUM · Kucoin':0.51,'TIME · Kucoin':0.32};
+   return criptoPos.map(p=>{const pv=prev[p.a];const ch=pv?((p.v-pv)/pv*100):null;return [p.a,usd(p.v,2),(p.v/criptoTotal*100).toFixed(1)+'%',ch===null?'—':`<span class="${cls(ch)}">${pct(ch)}</span>`];});
+ })(),
+ ['Total',usd(criptoTotal,2),'100,0%',`<span class="down">${pct(-21.2)}</span>`]
+);
+
+// Cripto YoY
+document.getElementById('tCriptoYoY').innerHTML=T(
+ ['Activo','Valor jun-25','Valor jun-26','Var. valor','P&L 12m (770)'],
+ (function(){
+   const pl={'BTC (Greenaddress+Exodus)':-9500,'ALGO':-1400,'DOT (Binance+Fearless)':-1750,'SOL':-580,'ADA':-750,'ETH':-390,'BNB (Binance+Metamask)':-15,'MKR':-330,'Resto':-350};
+   return criptoYoY.map(x=>{const ch=x.y25?((x.y26-x.y25)/x.y25*100):null;return [x.a,usd(x.y25),usd(x.y26),ch===null?'—':`<span class="${cls(ch)}">${pct(ch,0)}</span>`,`<span class="down">≈ ${usd(pl[x.a]||0)}</span>`];});
+ })(),
+ ['Total',usd(29427.96),usd(14313.63),`<span class="down">${pct(-51.4)}</span>`,`<span class="down">${usd(-9065)}</span>`]
+);
+document.querySelector('#tCriptoYoY').insertAdjacentHTML('afterend','<div class="note">P&L por activo estimado a partir de los movimientos anuales del grupo 770; el total interanual del ejercicio 2025 fue de −7.943 $ y el acumulado 2026 de −7.697 $.</div>');
+
+// Gasto detalle jun
+document.getElementById('tGasDetalle').innerHTML=T(
+ ['Grupo','Importe','% mes','Conceptos principales'],
+ gd.map(x=>[x.g,usd(x.v,2),(x.v/3429.26*100).toFixed(1)+'%',`<span style="font-size:12px;color:var(--muted)">${x.d}</span>`]),
+ ['Total gasto junio',usd(3429.26,2),'100,0%','']
+);
+// fix alignment: last col left
+document.querySelectorAll('#tGasDetalle td:last-child, #tGasDetalle th:last-child').forEach(e=>e.style.textAlign='left');
+
+// Ejercicios
+document.getElementById('tEjercicios').innerHTML=T(
+ ['Ejercicio','Ingresos','Gastos','Beneficio neto'],
+ ejercicios.map(e=>[e.y,typeof e.ing==='number'?usd(e.ing):e.ing,typeof e.gas==='number'?usd(e.gas):e.gas,`<span class="${cls(e.bn)}">${usd(e.bn)}</span>`])
+);
+
+// QQ resumen
+(function(){
+ const rows=Q.map((q,i)=>{
+  const m=qIng[i]!==0?(qNeto[i]/qIng[i]*100):0;
+  const vi=i>0&&qIng[i-1]!==0?((qIng[i]-qIng[i-1])/Math.abs(qIng[i-1])*100):null;
+  const vg=i>0?((qGas[i]-qGas[i-1])/qGas[i-1]*100):null;
+  return [q,usd(qIng[i]),usd(qGas[i]),`<span class="${cls(qNeto[i])}">${usd(qNeto[i])}</span>`,m.toFixed(0)+'%',vi===null?'—':`<span class="${cls(vi)}">${pct(vi,0)}</span>`,vg===null?'—':`<span class="${cls(vg)}">${pct(vg,0)}</span>`];
+ });
+ const tot=[
+  ['Total 8 trim.',usd(qIng.reduce((a,b)=>a+b,0)),usd(qGas.reduce((a,b)=>a+b,0)),usd(qNeto.reduce((a,b)=>a+b,0)),'—','',''],
+  ['Promedio',usd(qIngAvg),usd(qGasAvg),usd(qNeto.reduce((a,b)=>a+b,0)/8),'—','','']
+ ];
+ let html=T(['Trimestre','Ingresos','Gastos','Resultado','Margen','Var. Ing.','Var. Gas.'],rows);
+ html=html.replace('</tbody>','</tbody><tfoot>'+tot.map(r=>'<tr>'+r.map((c,i)=>`<td${i===0?'':' class="num"'}>${c}</td>`).join('')+'</tr>').join('')+'</tfoot>');
+ document.getElementById('tQQResumen').innerHTML=html;
+})();
+
+// QQ ingresos por fuente (% sobre recurrente = Andorpel+Remax+Reg)
+(function(){
+ const rows=Q.map((q,i)=>{
+  const rec=qAndorpel[i]+qRemax[i]+qReg[i];
+  return [q,
+   `${usd(qAndorpel[i])}`,
+   `<span class="${cls(qRemax[i])}">${usd(qRemax[i])}</span>`,
+   `<span class="${cls(qCripto[i])}">${usd(qCripto[i])}</span>`,
+   `<span class="${cls(qFX[i])}">${usd(qFX[i])}</span>`,
+   usd(qReg[i])];
+ });
+ document.getElementById('tQQIng').innerHTML=T(['Trim.','Andorpel','RE/MAX','Cripto','Dif.camb.','Regalos'],rows);
+})();
+
+// QQ gastos por grupo (valor)
+(function(){
+ const rows=Q.map((q,i)=>[q].concat(qGasGrp.map(g=>usd(g.v[i]))));
+ document.getElementById('tQQGas').innerHTML=T(['Trim.'].concat(qGasGrp.map(g=>g.k)),rows);
+})();
+
+// RMX detalle subcuentas (últimos períodos)
+(function(){
+ const sub=[
+  {c:'752002 Comisiones punta compradora',v:{'jun-26':841.21}},
+  {c:'752003 Comisiones punta vendedora',v:{'jun-26':3039.75}},
+  {c:'752006 Comisiones escribanías',v:{'jun-26':272.73}},
+  {c:'752005 (−) Comisiones terceros',v:{'jun-26':-1519.88}},
+  {c:'752051 Representación',v:{'abr-26':-64.97,'may-26':-167.40,'jun-26':-211.05}},
+  {c:'752071 Publicidad SEM',v:{'abr-26':-38.11,'may-26':-134.99,'jun-26':-152.80}},
+  {c:'752030 Mantenim. vehículos',v:{'abr-26':-50.71,'may-26':-56.68,'jun-26':-113.45}},
+  {c:'752031 Combustible',v:{'abr-26':-73.96,'may-26':-76.76,'jun-26':-96.69}},
+  {c:'752027 Seguro vehículos',v:{'abr-26':-72.77,'may-26':-81.79,'jun-26':-89.91}},
+  {c:'752043 SaaS',v:{'abr-26':-83.41,'may-26':-74.17,'jun-26':-78.85}},
+  {c:'752041 Oficina (franquicia)',v:{'abr-26':-62.68,'may-26':-65.00,'jun-26':-65.13}},
+  {c:'752082 Amortización',v:{'abr-26':-15.20,'may-26':-15.20,'jun-26':-24.00}}
+ ];
+ const cols=['abr-26','may-26','jun-26'];
+ const rows=sub.map(s=>[s.c].concat(cols.map(c=>{const x=s.v[c];return x===undefined?'—':`<span class="${cls(x)}">${usd(x,2)}</span>`})));
+ const net=cols.map(c=>({'abr-26':-614.88,'may-26':-764.09,'jun-26':1539.26})[c]);
+ document.getElementById('tRMX').innerHTML=T(['Subcuenta'].concat(cols),rows,['Resultado neto 752'].concat(net.map(n=>`<span class="${cls(n)}">${usd(n,2)}</span>`)));
+})();
+
+/* ============ NAV ============ */
+const tabs=document.querySelectorAll('.tab');
+tabs.forEach(t=>t.addEventListener('click',()=>{
+ tabs.forEach(x=>x.classList.remove('active'));
+ t.classList.add('active');
+ document.querySelectorAll('.view').forEach(v=>v.classList.remove('active'));
+ document.getElementById('v-'+t.dataset.v).classList.add('active');
+ window.scrollTo({top:0,behavior:'smooth'});
+}));
+</script>
+</body>
+</html>
